@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.demo.mapper.BookMapper">
+
+    <!-- 查询所有图书 -->
+    <select id="findAll" resultType="com.example.demo.entity.Book">
+        SELECT id, book_no, name, author, publisher, stock FROM book ORDER BY id DESC
+    </select>
+
+    <!-- 根据条件查询图书 -->
+    <select id="findByCondition" resultType="com.example.demo.entity.Book">
+        SELECT id, book_no, name, author, publisher, stock FROM book
+        <where>
+            <if test="bookName != null and bookName != ''">
+                AND name LIKE CONCAT('%', #{bookName}, '%')
+            </if>
+            <if test="author != null and author != ''">
+                AND author LIKE CONCAT('%', #{author}, '%')
+            </if>
+        </where>
+        ORDER BY id DESC
+    </select>
+
+    <!-- 根据ID查询 -->
+    <select id="findById" resultType="com.example.demo.entity.Book">
+        SELECT id, book_no, name, author, publisher, stock FROM book WHERE id = #{id}
+    </select>
+
+    <!-- 新增图书 -->
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO book (book_no, name, author, publisher, stock)
+        VALUES (#{bookNo}, #{name}, #{author}, #{publisher}, #{stock})
+    </insert>
+
+    <!-- 更新图书 -->
+    <update id="update">
+        UPDATE book SET book_no = #{bookNo}, name = #{name}, author = #{author},
+        publisher = #{publisher}, stock = #{stock} WHERE id = #{id}
+    </update>
+
+    <!-- 删除图书 -->
+    <delete id="deleteById">
+        DELETE FROM book WHERE id = #{id}
+    </delete>
+
+    <!-- 减少图书库存 -->
+    <update id="reduceStock">
+        UPDATE book SET stock = stock - 1 WHERE id = #{id} AND stock > 0
+    </update>
+
+    <!-- 增加图书库存 -->
+    <update id="increaseStockByBookNo">
+        UPDATE book SET stock = stock + 1 WHERE book_no = #{bookNo}
+    </update>
+
+</mapper>

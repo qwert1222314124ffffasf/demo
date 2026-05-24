@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>图书管理系统-登录</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* 全局重置 + Apple 系统字体 */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", Helvetica, Arial, sans-serif;
+        }
+
+        /* 图书意境动态背景：书页纹理+漂浮书籍图标 */
+        body {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            position: relative;
+            /* 淡雅书卷渐变底色（米白+浅蓝+淡紫，贴合纸张质感） */
+            background: linear-gradient(120deg, #f9f9fb, #f5f7ff, #faf5ff);
+            background-size: 400% 400%;
+            animation: gradientMove 80s ease infinite;
+            overflow: hidden;
+        }
+
+        /* 模拟书页纹理的动态渐变 */
+        @keyframes gradientMove {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* 漂浮的书籍图标（装饰元素，低透明度不干扰主体） */
+        .bg-decoration {
+            position: absolute;
+            color: rgba(0, 113, 227, 0.03);
+            font-size: 80px;
+            z-index: 0;
+            animation: float 40s linear infinite;
+        }
+
+        .bg-decoration:nth-child(1) {
+            top: 10%;
+            left: 10%;
+            animation-delay: 0s;
+        }
+        .bg-decoration:nth-child(2) {
+            top: 20%;
+            right: 15%;
+            animation-delay: -8s;
+        }
+        .bg-decoration:nth-child(3) {
+            bottom: 15%;
+            left: 20%;
+            animation-delay: -16s;
+        }
+        .bg-decoration:nth-child(4) {
+            bottom: 25%;
+            right: 10%;
+            animation-delay: -24s;
+        }
+        .bg-decoration:nth-child(5) {
+            top: 50%;
+            left: 5%;
+            animation-delay: -32s;
+        }
+
+        /* 缓慢漂浮+轻微旋转动效 */
+        @keyframes float {
+            0% {
+                transform: translate(0, 0) rotate(0deg);
+            }
+            25% {
+                transform: translate(30px, -20px) rotate(5deg);
+            }
+            50% {
+                transform: translate(60px, 10px) rotate(0deg);
+            }
+            75% {
+                transform: translate(10px, 30px) rotate(-5deg);
+            }
+            100% {
+                transform: translate(0, 0) rotate(0deg);
+            }
+        }
+
+        /* 登录容器：Apple 毛玻璃 + 精致阴影 + 轻微悬浮（层级高于背景装饰） */
+        .login-container {
+            max-width: 420px;
+            width: 100%;
+            padding: 48px 40px;
+            background: rgba(255, 255, 255, 0.88);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-radius: 24px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.06),
+            0 2px 8px rgba(0, 0, 0, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.9);
+            transform: translateY(0);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            position: relative;
+            z-index: 1; /* 确保容器在背景装饰上层 */
+        }
+
+        .login-container:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.08),
+            0 4px 12px rgba(0, 0, 0, 0.06);
+        }
+
+        /* 登录标题：Apple 字体 + 图标微动效 */
+        .login-title {
+            color: #1d1d1f;
+            font-weight: 500;
+            font-size: 26px;
+            margin-bottom: 36px;
+            letter-spacing: -0.6px;
+            text-align: center;
+            position: relative;
+        }
+
+        .login-title i {
+            color: #0071e3;
+            margin-right: 10px;
+            font-size: 30px;
+            animation: iconBreath 3s ease-in-out infinite;
+        }
+
+        @keyframes iconBreath {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.08); }
+        }
+
+        /* 表单控件：Apple 风格 + 聚焦微动效 */
+        .form-label {
+            color: #1d1d1f;
+            font-size: 14px;
+            margin-bottom: 8px;
+            font-weight: 400;
+        }
+
+        .form-control {
+            height: 50px;
+            padding: 0 18px;
+            background-color: rgba(245, 245, 247, 0.8);
+            border: 1px solid rgba(227, 227, 229, 0.8);
+            border-radius: 16px;
+            font-size: 16px;
+            color: #1d1d1f;
+            transition: all 0.25s ease;
+        }
+
+        .form-control:focus {
+            border-color: #0071e3;
+            box-shadow: 0 0 0 4px rgba(0, 113, 227, 0.08);
+            background-color: #ffffff;
+            outline: none;
+            transform: scale(1.02);
+        }
+
+        .form-control::placeholder {
+            color: #86868b;
+            font-size: 15px;
+        }
+
+        /* 登录按钮：Apple 蓝 + 渐变 + 按压动效 */
+        .btn-login {
+            background: linear-gradient(135deg, #0071e3, #0077ed);
+            border: none;
+            border-radius: 16px;
+            padding: 15px 0;
+            font-size: 16px;
+            font-weight: 500;
+            color: #ffffff;
+            transition: all 0.2s ease;
+            margin-top: 12px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* 按钮高光动效 */
+        .btn-login::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.6s ease;
+        }
+
+        .btn-login:hover::after {
+            left: 100%;
+        }
+
+        .btn-login:hover {
+            background: linear-gradient(135deg, #0077ed, #0080ff);
+            color: #ffffff;
+            transform: scale(1.01);
+        }
+
+        .btn-login:active {
+            background: linear-gradient(135deg, #0066cc, #0071e3) !important;
+            transform: scale(0.98) !important;
+        }
+
+        /* 错误提示：柔和红 + 圆角 */
+        .error-tip {
+            color: #ff3b30;
+            background-color: rgba(255, 245, 245, 0.9);
+            border: 1px solid rgba(255, 238, 238, 0.9);
+            padding: 14px 18px;
+            border-radius: 16px;
+            text-align: center;
+            margin-bottom: 28px;
+            font-size: 14px;
+        }
+
+        /* 身份选择：圆形单选框 + 选中动效 */
+        .role-selector {
+            display: flex;
+            gap: 28px;
+            margin-top: 12px;
+        }
+
+        .form-check {
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+        }
+
+        .form-check-input {
+            width: 22px;
+            height: 22px;
+            margin-right: 10px;
+            border-radius: 50%;
+            border: 2px solid #86868b;
+            background-color: #ffffff;
+            transition: all 0.2s ease;
+        }
+
+        .form-check-input:checked {
+            background-color: #0071e3;
+            border-color: #0071e3;
+            transform: scale(1.1);
+        }
+
+        .form-check-label {
+            color: #1d1d1f;
+            font-size: 15px;
+            font-weight: 400;
+            cursor: pointer;
+        }
+
+        /* 注册链接：Apple 蓝 + hover 动效 */
+        .register-link {
+            text-align: center;
+            margin-top: 28px;
+            font-size: 15px;
+            color: #86868b;
+        }
+
+        .register-link a {
+            color: #0071e3;
+            text-decoration: none;
+            transition: all 0.2s ease;
+            position: relative;
+        }
+
+        /* 链接下划线动效 */
+        .register-link a::after {
+            content: "";
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            width: 0;
+            height: 1px;
+            background-color: #0071e3;
+            transition: width 0.2s ease;
+        }
+
+        .register-link a:hover {
+            color: #0077ed;
+        }
+
+        .register-link a:hover::after {
+            width: 100%;
+        }
+    </style>
+</head>
+<body>
+<!-- 背景装饰：漂浮的书籍图标 -->
+<div class="bg-decoration"><i class="fas fa-book"></i></div>
+<div class="bg-decoration"><i class="fas fa-book-open"></i></div>
+<div class="bg-decoration"><i class="fas fa-book-journal-whills"></i></div>
+<div class="bg-decoration"><i class="fas fa-bookmark"></i></div>
+<div class="bg-decoration"><i class="fas fa-scroll"></i></div>
+
+<!-- 登录容器 -->
+<div class="login-container">
+    <h3 class="login-title"><i class="fas fa-book"></i> 图书管理系统</h3>
+
+    <div class="error-tip" th:if="${errorMsg != null}" th:text="${errorMsg}"></div>
+
+    <form th:action="@{/login}" method="post">
+        <div class="mb-3">
+            <label for="account" class="form-label">账号</label>
+            <input type="text" class="form-control" id="account" name="account" required placeholder="请输入账号">
+        </div>
+        <div class="mb-3">
+            <label for="password" class="form-label">密码</label>
+            <input type="password" class="form-control" id="password" name="password" required placeholder="请输入密码">
+        </div>
+        <div class="mb-4">
+            <label class="form-label">登录身份</label>
+            <div class="role-selector">
+                <div class="form-check">
+                    <input class="form-check-input" type="radio" name="role" id="admin" value="admin" checked>
+                    <label class="form-check-label" for="admin">管理员</label>
+                </div>
+                <div class="form-check">
+                    <input class="form-check-input" type="radio" name="role" id="reader" value="reader">
+                    <label class="form-check-label" for="reader">读者</label>
+                </div>
+            </div>
+        </div>
+        <button type="submit" class="btn btn-primary btn-login w-100">登 录</button>
+    </form>
+
+    <div class="register-link">
+        没有账号？<a href="/register">立即注册</a>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.demo.mapper.ReaderMapper">
+
+    <!-- 根据账号和密码查询读者 -->
+    <select id="findByReaderIdAndPassword" resultType="com.example.demo.entity.Reader">
+        SELECT id, reader_id, password, name FROM reader
+        WHERE reader_id = #{readerId} AND password = #{password}
+    </select>
+
+    <!-- 根据账号查询读者 -->
+    <select id="findByReaderId" resultType="com.example.demo.entity.Reader">
+        SELECT id, reader_id, password, name FROM reader
+        WHERE reader_id = #{readerId}
+    </select>
+
+    <!-- 新增读者 -->
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO reader (reader_id, password, name)
+        VALUES (#{readerId}, #{password}, #{name})
+    </insert>
+
+    <!-- 查询所有读者 -->
+    <select id="findAll" resultType="com.example.demo.entity.Reader">
+        SELECT id, reader_id, password, name FROM reader ORDER BY id DESC
+    </select>
+
+    <!-- 根据ID查询读者 -->
+    <select id="findById" resultType="com.example.demo.entity.Reader">
+        SELECT id, reader_id, password, name FROM reader WHERE id = #{id}
+    </select>
+
+    <!-- 更新读者 -->
+    <update id="update">
+        UPDATE reader SET reader_id = #{readerId}, password = #{password}, name = #{name} WHERE id = #{id}
+    </update>
+
+    <!-- 删除读者 -->
+    <delete id="deleteById">
+        DELETE FROM reader WHERE id = #{id}
+    </delete>
+
+</mapper>

@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>图书管理系统-管理员后台</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        .sidebar {
+            width: 200px;
+            height: 100vh;
+            background-color: #f8f9fa;
+            padding: 20px;
+            float: left;
+            border-right: 1px solid #eee;
+        }
+        .main-content {
+            margin-left: 220px;
+            padding: 20px;
+        }
+        .nav-item {
+            margin-bottom: 10px;
+        }
+        .nav-link {
+            color: #333;
+            padding: 8px 15px;
+            border-radius: 4px;
+        }
+        .nav-link:hover {
+            background-color: #0d6efd;
+            color: white;
+        }
+        .active-link {
+            background-color: #0d6efd;
+            color: white !important;
+        }
+        .header {
+            padding: 10px 20px;
+            border-bottom: 1px solid #eee;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+<!-- 顶部头部 -->
+<div class="header">
+    <h4>图书管理系统 - 管理员端</h4>
+    <div class="float-end">
+         <span>欢迎回来，<span th:text="${session.adminName}">管理员</span></span>
+        <a href="javascript:void(0)" onclick="confirmLogout()" class="btn btn-sm btn-outline-danger ms-2">退出登录</a>
+    </div>
+</div>
+
+<!-- 侧边导航 -->
+<div class="sidebar">
+    <div class="nav-item">
+        <a href="/admin/book/list" class="nav-link active-link">图书管理</a>
+    </div>
+    <div class="nav-item">
+        <a href="/admin/reader/list" class="nav-link">读者管理</a>
+    </div>
+    <div class="nav-item">
+        <a href="/admin/borrow/list" class="nav-link">借阅记录</a>
+    </div>
+</div>
+
+<!-- 主内容区（默认显示图书列表） -->
+<div class="main-content">
+    <div class="d-flex justify-content-between mb-3">
+        <h5>图书列表</h5>
+        <a href="/admin/book/add" class="btn btn-sm btn-primary">新增图书</a>
+    </div>
+
+    <!-- 图书查询表单 -->
+    <form action="/admin/book/list" method="get" class="mb-3">
+        <div class="row g-3 align-items-end">
+            <div class="col-md-3">
+                <label class="form-label">图书名称</label>
+                <input type="text" name="bookName" th:value="${bookName}" class="form-control" placeholder="模糊查询">
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">作者</label>
+                <input type="text" name="author" th:value="${author}" class="form-control" placeholder="模糊查询">
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-sm btn-outline-primary">查询</button>
+                <a href="/admin/book/list" class="btn btn-sm btn-outline-secondary ms-1">重置</a>
+            </div>
+        </div>
+    </form>
+
+    <!-- 图书列表表格 -->
+    <table class="table table-bordered table-hover">
+        <thead class="table-light">
+        <tr>
+            <th>图书编号</th>
+            <th>图书名称</th>
+            <th>作者</th>
+            <th>出版社</th>
+            <th>库存数量</th>
+            <th>操作</th>
+        </tr>
+        </thead>
+        <tbody>
+        <!-- Thymeleaf循环渲染图书数据 -->
+        <tr th:each="book : ${bookList}">
+            <td th:text="${book.bookNo}">TS001</td>
+            <td th:text="${book.name}">三体全集</td>
+            <td th:text="${book.author}">刘慈欣</td>
+            <td th:text="${book.publisher}">重庆出版社</td>
+            <td th:text="${book.stock}">5</td>
+            <td>
+                <a th:href="@{/admin/book/edit(id=${book.id})}" class="btn btn-sm btn-outline-warning">修改</a>
+                <a th:href="@{/admin/book/delete(id=${book.id})}" class="btn btn-sm btn-outline-danger ms-1" onclick="return confirm('确定删除？')">删除</a>
+            </td>
+        </tr>
+        <!-- 无数据时显示 -->
+        <tr th:if="${bookList == null or bookList.size() == 0}">
+            <td colspan="6" class="text-center">暂无图书数据</td>
+        </tr>
+        </tbody>
+    </table>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    function confirmLogout() {
+        if (confirm('确定要回到主界面吗？')) {
+            window.location.href = '/logout';
+        }
+    }
+</script>
+</body>
+</html>

@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>图书管理系统-读者注册</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        /* 全局样式：Apple风格基础配置 */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            transition: all 0.2s ease-in-out;
+        }
+
+        body {
+            /* Apple 经典浅灰背景 */
+            background-color: #f5f5f7;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            /* Apple 首选无衬线字体 */
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            color: #1d1d1f;
+            padding: 20px 0;
+        }
+
+        .register-container {
+            max-width: 420px;
+            width: 100%;
+            padding: 48px;
+            background-color: #ffffff;
+            /* Apple 柔和大圆角 */
+            border-radius: 20px;
+            /* 细腻阴影，无厚重感 */
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+        }
+
+        .register-title {
+            /* Apple 标题字体权重 */
+            font-weight: 500;
+            font-size: 24px;
+            margin-bottom: 36px;
+            color: #1d1d1f;
+            letter-spacing: 0.2px;
+        }
+
+        /* 输入框：Apple 简约风格 */
+        .form-label {
+            font-size: 13px;
+            color: #86868b;
+            margin-bottom: 8px;
+            font-weight: 400;
+        }
+
+        .form-control {
+            background-color: #f5f5f7;
+            border: none;
+            border-radius: 12px;
+            padding: 14px 16px;
+            font-size: 16px;
+            color: #1d1d1f;
+            box-shadow: none;
+        }
+
+        .form-control:focus {
+            background-color: #ffffff;
+            border: 1px solid #0071e3; /* Apple 经典蓝色强调色 */
+            box-shadow: 0 0 0 2px rgba(0, 113, 227, 0.2);
+            color: #1d1d1f;
+        }
+
+        .form-control::placeholder {
+            color: #86868b;
+            font-size: 16px;
+        }
+
+        .mb-3 {
+            margin-bottom: 20px !important;
+        }
+
+        /* 按钮：Apple 纯净风格 */
+        .btn-register {
+            background-color: #0071e3; /* Apple 官方蓝色 */
+            border: none;
+            border-radius: 24px; /* Apple 按钮大圆角 */
+            padding: 14px 0;
+            font-size: 16px;
+            font-weight: 500;
+            color: #ffffff;
+            margin-top: 8px;
+        }
+
+        .btn-register:hover {
+            background-color: #0077ed; /* hover 轻微加深 */
+            color: #ffffff;
+            transform: translateY(-1px);
+            box-shadow: 0 2px 8px rgba(0, 113, 227, 0.3);
+        }
+
+        .btn-register:active {
+            transform: translateY(0);
+            box-shadow: 0 1px 4px rgba(0, 113, 227, 0.2);
+        }
+
+        /* 提示框：Apple 柔和风格 */
+        .error-tip, .success-tip {
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 24px;
+            font-size: 14px;
+            border: none;
+        }
+
+        .error-tip {
+            background-color: #fff6f6;
+            color: #b00020;
+        }
+
+        .success-tip {
+            background-color: #f0fff4;
+            color: #32965d;
+        }
+
+        /* 登录链接：Apple 简约链接风格 */
+        .login-link {
+            text-align: center;
+            margin-top: 32px;
+            font-size: 14px;
+            color: #86868b;
+        }
+
+        .login-link a {
+            color: #0071e3;
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .login-link a:hover {
+            color: #0077ed;
+            text-decoration: underline;
+            text-underline-offset: 2px;
+        }
+
+        /* 星号样式优化 */
+        .text-danger {
+            color: #b00020 !important;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+<div class="register-container">
+    <h3 class="text-center register-title">读者注册</h3>
+
+    <div class="error-tip" th:if="${errorMsg != null}" th:text="${errorMsg}"></div>
+    <div class="success-tip" th:if="${successMsg != null}" th:text="${successMsg}"></div>
+
+    <form th:action="@{/register}" method="post">
+        <div class="mb-3">
+            <label for="readerId" class="form-label">账号 <span class="text-danger">*</span></label>
+            <input type="text" class="form-control" id="readerId" name="readerId" required placeholder="请输入账号" pattern="^[a-zA-Z0-9]+$" title="账号只能由字母和数字组成">
+        </div>
+        <div class="mb-3">
+            <label for="password" class="form-label">密码 <span class="text-danger">*</span></label>
+            <input type="password" class="form-control" id="password" name="password" required placeholder="请输入密码">
+        </div>
+        <div class="mb-3">
+            <label for="name" class="form-label">姓名 <span class="text-danger">*</span></label>
+            <input type="text" class="form-control" id="name" name="name" required placeholder="请输入姓名">
+        </div>
+        <button type="submit" class="btn btn-primary btn-register w-100">注 册</button>
+    </form>
+
+    <div class="login-link">
+        已有账号？<a href="/login">返回登录</a>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    document.getElementById('readerId').addEventListener('input', function() {
+        var value = this.value;
+        var regex = /^[a-zA-Z0-9]*$/;
+        if (!regex.test(value)) {
+            this.setCustomValidity('您输入了无效字符');
+            this.reportValidity();
+            this.value = value.replace(/[^a-zA-Z0-9]/g, '');
+        } else {
+            this.setCustomValidity('');
+        }
+    });
+</script>
+</body>
+</html>

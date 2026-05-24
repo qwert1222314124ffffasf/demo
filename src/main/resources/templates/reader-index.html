@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+   <meta charset="UTF-8">
+   <title>图书管理系统-读者端</title>
+   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+   <!-- 引入字体图标库（星星、对勾等） -->
+   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+   <style>
+      .sidebar {
+         width: 200px;
+         height: 100vh;
+         background-color: #f8f9fa;
+         padding: 20px;
+         float: left;
+         border-right: 1px solid #eee;
+      }
+      .main-content {
+         margin-left: 220px;
+         padding: 20px;
+      }
+      .nav-item {
+         margin-bottom: 10px;
+      }
+      .nav-link {
+         color: #333;
+         padding: 8px 15px;
+         border-radius: 4px;
+      }
+      .nav-link:hover {
+         background-color: #0d6efd;
+         color: white;
+      }
+      .active-link {
+         background-color: #0d6efd;
+         color: white !important;
+      }
+      .header {
+         padding: 10px 20px;
+         border-bottom: 1px solid #eee;
+         margin-bottom: 20px;
+      }
+      /* 热门图书卡片样式 */
+      .book-card {
+         border: 1px solid #e5e7eb;
+         border-radius: 4px;
+         overflow: hidden;
+         transition: all 0.2s ease;
+      }
+      .book-card:hover {
+         box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+      }
+      .book-card img {
+         width: 100%;
+         height: 100%;
+         object-fit: cover;
+      }
+      .book-card .card-body {
+         padding: 12px;
+      }
+      .book-card .book-title {
+         font-size: 16px;
+         font-weight: 500;
+         margin-bottom: 4px;
+      }
+      .book-card .book-author {
+         font-size: 14px;
+         color: #666;
+         margin-bottom: 8px;
+      }
+      .book-card .star-rating {
+         color: #ffc107; /* 黄色星星 */
+         margin-right: 4px;
+      }
+      .book-card .rating-text {
+         font-size: 12px;
+         color: #666;
+      }
+      .book-card .price {
+         font-size: 14px;
+         color: #333;
+         font-weight: 500;
+      }
+      .book-card .borrow-btn {
+         background-color: #10b981; /* 绿色按钮 */
+         color: white;
+         border: none;
+         border-radius: 4px;
+         padding: 4px 12px;
+         font-size: 12px;
+      }
+      .book-card .borrow-btn:hover {
+         background-color: #059669;
+      }
+   </style>
+</head>
+<body>
+<!-- 顶部头部 -->
+<div class="header d-flex justify-content-between align-items-center">
+   <h4 class="mb-0">图书管理系统 - 读者端</h4>
+   <div>
+      <span>欢迎回来，<span th:text="${session.readerName}">读者</span></span>
+      <a href="javascript:void(0)" onclick="confirmLogout()" class="btn btn-sm btn-outline-danger ms-2">退出登录</a>
+   </div>
+</div>
+
+<!-- 侧边导航 -->
+<div class="sidebar">
+   <div class="nav-item">
+      <a href="/reader/book/list" class="nav-link active-link">图书查询</a>
+   </div>
+   <div class="nav-item">
+      <a href="/reader/borrow/my" class="nav-link">我的借阅</a>
+   </div>
+</div>
+
+<!-- 主内容区（默认显示图书查询） -->
+<div class="main-content">
+   <!-- 热门图书板块 -->
+   <div class="mb-8">
+      <h2 class="h5 fw-bold text-gray-800 mb-4">热门图书</h2>
+      <div class="row g-4">
+         <!-- 三体卡片 -->
+         <div class="col-md-4">
+            <div class="book-card">
+               <img alt="三体封面" src="https://design.gemcoder.com/staticResource/echoAiSystemImages/5da8b31d1f5354453280581608cd4e7b.png">
+               <div class="card-body">
+                  <h3 class="book-title">三体</h3>
+                  <p class="book-author mb-2">刘慈欣</p>
+                  <div class="d-flex align-items-center mb-3">
+                     <div class="star-rating">
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star-half-alt"></i>
+                     </div>
+                     <span class="rating-text">4.5 (128评价)</span>
+                  </div>
+
+               </div>
+            </div>
+         </div>
+
+         <!-- 百年孤独卡片 -->
+         <div class="col-md-4">
+            <div class="book-card">
+               <img alt="百年孤独封面" src="https://design.gemcoder.com/staticResource/echoAiSystemImages/fdf8a87940e5aa95ebde00c22a2e1660.png">
+               <div class="card-body">
+                  <h3 class="book-title">百年孤独</h3>
+                  <p class="book-author mb-2">加西亚·马尔克斯</p>
+                  <div class="d-flex align-items-center mb-3">
+                     <div class="star-rating">
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                     </div>
+                     <span class="rating-text">4.8 (96评价)</span>
+                  </div>
+
+               </div>
+            </div>
+         </div>
+
+         <!-- 人类简史卡片 -->
+         <div class="col-md-4">
+            <div class="book-card">
+               <img alt="人类简史封面" src="https://design.gemcoder.com/staticResource/echoAiSystemImages/90cf36e78e9a6827e20b0cafa6faff7f.png">
+               <div class="card-body">
+                  <h3 class="book-title">人类简史</h3>
+                  <p class="book-author mb-2">尤瓦尔·赫拉利</p>
+                  <div class="d-flex align-items-center mb-3">
+                     <div class="star-rating">
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="far fa-star"></i>
+                     </div>
+                     <span class="rating-text">4.2 (78评价)</span>
+                  </div>
+
+               </div>
+            </div>
+         </div>
+      </div>
+   </div>
+
+   <!-- 图书查询区域 -->
+   <div class="mb-3">
+      <h5>图书查询</h5>
+   </div>
+
+   <!-- 图书查询表单 -->
+   <form action="/reader/book/list" method="get" class="mb-3">
+      <div class="row g-3 align-items-end">
+         <div class="col-md-4">
+            <label class="form-label">图书名称</label>
+            <input type="text" name="bookName" th:value="${bookName}" class="form-control" placeholder="输入书名模糊查询">
+         </div>
+         <div class="col-md-3">
+            <label class="form-label">作者</label>
+            <input type="text" name="author" th:value="${author}" class="form-control" placeholder="输入作者模糊查询">
+         </div>
+         <div class="col-md-2">
+            <button type="submit" class="btn btn-sm btn-outline-primary">查询</button>
+            <a href="/reader/book/list" class="btn btn-sm btn-outline-secondary ms-1">重置</a>
+         </div>
+      </div>
+   </form>
+
+   <!-- 图书列表表格（可借阅） -->
+   <table class="table table-bordered table-hover">
+      <thead class="table-light">
+      <tr>
+         <th>图书编号</th>
+         <th>图书名称</th>
+         <th>作者</th>
+         <th>出版社</th>
+         <th>剩余库存</th>
+         <th>操作</th>
+      </tr>
+      </thead>
+      <tbody>
+      <!-- Thymeleaf循环渲染图书数据 -->
+      <tr th:each="book : ${bookList}">
+         <td th:text="${book.bookNo}">TS001</td>
+         <td th:text="${book.name}">三体全集</td>
+         <td th:text="${book.author}">刘慈欣</td>
+         <td th:text="${book.publisher}">重庆出版社</td>
+         <td th:text="${book.stock}">5</td>
+         <td>
+            <!-- 库存>0时显示借阅按钮，否则禁用 -->
+            <button th:if="${book.stock > 0}" class="btn btn-sm btn-outline-success" th:onclick="'borrowBook(' + ${book.id} + ')'" type="button">借阅</button>
+            <button th:unless="${book.stock > 0}" class="btn btn-sm btn-outline-secondary" disabled>暂无库存</button>
+         </td>
+      </tr>
+      <!-- 无数据时显示 -->
+      <tr th:if="${bookList == null or bookList.size() == 0}">
+         <td colspan="6" class="text-center">暂无符合条件的图书</td>
+      </tr>
+      </tbody>
+   </table>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+   function confirmLogout() {
+      if (confirm('确定要回到主界面吗？')) {
+         window.location.href = '/logout';
+      }
+   }
+
+   function borrowBook(bookId) {
+      if (confirm('你确定要借阅吗？')) {
+         // 创建一个表单并提交POST请求
+         const form = document.createElement('form');
+         form.method = 'POST';
+         form.action = '/reader/borrow/add';
+
+         const bookIdInput = document.createElement('input');
+         bookIdInput.type = 'hidden';
+         bookIdInput.name = 'bookId';
+         bookIdInput.value = bookId;
+
+         form.appendChild(bookIdInput);
+         document.body.appendChild(form);
+         form.submit();
+      }
+   }
+</script>
+</body>
+</html>
